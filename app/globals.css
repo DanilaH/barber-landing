@@ -48,12 +48,18 @@ a { text-decoration: none; }
   mix-blend-mode: soft-light;
 }
 
-.text-outline {
-  color: transparent;
-  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 700;
-  letter-spacing: 0;
-  -webkit-text-stroke: 0.9px rgba(241, 233, 218, 0.7);
+.hero-copy {
+  container-type: inline-size;
+}
+
+.hero-heading {
+  font-size: clamp(1.65rem, 11vw, 5rem);
+  font-size: clamp(1.65rem, 15cqi, 8rem);
+  line-height: 0.98;
+}
+
+.hero-heading-accent {
+  color: #c29a61;
 }
 
 .section-kicker {
@@ -342,7 +348,6 @@ a { text-decoration: none; }
 }
 
 @media (max-width: 639px) {
-  .text-outline { -webkit-text-stroke-width: 0.65px; }
   .process-section { background: #422427; }
   .booking-form { box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18); }
 }
