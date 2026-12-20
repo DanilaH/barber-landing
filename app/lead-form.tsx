@@ -82,7 +82,7 @@ function formatRussianPhone(value: string, previousValue: string) {
   return formatted;
 }
 
-function validateForm(values: FormValues): FormErrors {
+function validateForm(values: FormValues, isDemo: boolean): FormErrors {
   const errors: FormErrors = {};
   const name = values.name.trim();
   const phone = values.phone.trim();
@@ -97,7 +97,7 @@ function validateForm(values: FormValues): FormErrors {
   }
 
   if (!phone) {
-    errors.phone = "Оставьте номер для подтверждения записи.";
+    errors.phone = isDemo ? "Введите тестовый номер." : "Оставьте номер для подтверждения записи.";
   } else if (phone.length > 30) {
     errors.phone = "Сократите номер до 30 символов.";
   } else if (!isValidRussianPhone(phone)) {
@@ -179,7 +179,7 @@ export default function LeadForm({ isDemo }: { isDemo: boolean }) {
       return;
     }
 
-    const nextErrors = validateForm(formValues);
+    const nextErrors = validateForm(formValues, isDemo);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setStatus("idle");
