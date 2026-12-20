@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Roboto_Condensed } from "next/font/google";
+import { isBookingDemo } from "./booking-mode";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,15 +21,19 @@ const metadataBase = new URL(
   deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000",
 );
 
+const title = isBookingDemo ? "Грань — демо сайта барбершопа" : "Грань — барбершоп в Екатеринбурге";
+const description = isBookingDemo
+  ? "Пример сайта барбершопа с каталогом услуг и формой записи. Настоящей записи и отправки данных нет."
+  : "Мужская стрижка, борода, детская стрижка. Фиксированная цена, запись без звонков, ответ за 15 минут. Екатеринбург, ул. Малышева, 51.";
+
 export const metadata: Metadata = {
   metadataBase,
   applicationName: "Грань",
   title: {
-    default: "Грань — барбершоп в Екатеринбурге",
+    default: title,
     template: "%s | Грань",
   },
-  description:
-    "Мужская стрижка, борода, детская стрижка. Фиксированная цена, запись без звонков, ответ за 15 минут. Екатеринбург, ул. Малышева, 51.",
+  description,
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
@@ -37,23 +42,21 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ru_RU",
     siteName: "Грань",
-    title: "Грань — барбершоп в Екатеринбурге",
-    description:
-      "Стрижка без лишней суеты: фиксированная цена, запись без звонков и быстрое подтверждение.",
+    title,
+    description,
     images: [
       {
         url: "/social-preview.png",
         width: 1200,
         height: 630,
-        alt: "Грань — барбершоп с записью без лишней суеты",
+        alt: title,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Грань — барбершоп в Екатеринбурге",
-    description:
-      "Стрижка без лишней суеты: фиксированная цена и запись без звонков.",
+    title,
+    description,
     images: ["/social-preview.png"],
   },
 };
