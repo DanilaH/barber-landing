@@ -1,3 +1,4 @@
+import { isBookingDemo } from "@/app/booking-mode";
 import { isValidRussianPhone, normalizeRussianPhone } from "@/app/phone";
 import {
   isServiceId,
@@ -86,6 +87,10 @@ function errorResponse(status: number) {
 }
 
 export async function POST(request: Request) {
+  if (isBookingDemo) {
+    return errorResponse(404);
+  }
+
   let requestBody: unknown;
 
   try {
