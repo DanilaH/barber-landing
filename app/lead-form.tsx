@@ -124,7 +124,7 @@ function isSuccessResponse(value: unknown): value is { ok: true } {
   );
 }
 
-export default function LeadForm() {
+export default function LeadForm({ isDemo }: { isDemo: boolean }) {
   const {
     selectedService,
     selectionRevision,
@@ -155,8 +155,8 @@ export default function LeadForm() {
   function handleChange(
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) {
-    const { name, value } = event.target;
-    const field = name as keyof FormValues;
+    const { id, value } = event.target;
+    const field = id as keyof FormValues;
     const nextValue =
       field === "phone" ? formatRussianPhone(value, values.phone) : value;
 
@@ -197,6 +197,14 @@ export default function LeadForm() {
 
     setErrors({});
     setStatusRevision(selectionRevision);
+
+    if (isDemo) {
+      setValues(initialValues);
+      clearSelectedService();
+      setStatus("success");
+      return;
+    }
+
     setStatus("loading");
     isSubmittingRef.current = true;
 
@@ -257,25 +265,21 @@ export default function LeadForm() {
       }`}
     >
       <div className="booking-form-inner border border-white/10 p-4 sm:p-6 lg:p-5">
-        <div className="flex items-start justify-between gap-3 sm:gap-5">
-          <div>
-            <p className="text-xs font-bold uppercase text-[#b79058]">
-              Онлайн-запись
-            </p>
-            <h2 className="booking-form-title font-display mt-2 text-2xl font-black uppercase leading-[1.02] text-[#f1e9da] sm:text-3xl sm:leading-none">
-              Запишитесь на удобное время
-            </h2>
-          </div>
-          <span className="mt-1 h-3 w-3 shrink-0 bg-[#722f36]" aria-hidden="true" />
-        </div>
+        <p className="text-xs font-bold uppercase text-[#b79058]">
+          {isDemo ? "Демо-форма" : "Онлайн-запись"}
+        </p>
+        <h2 className="booking-form-title font-display mt-2 text-2xl font-black uppercase leading-[1.02] text-[#f1e9da] sm:text-3xl sm:leading-none">
+          {isDemo ? "Попробуйте запись" : "Запишитесь на удобное время"}
+        </h2>
 
         <p className="booking-form-copy mt-2 max-w-sm text-sm leading-5 text-[#aaa094] sm:mt-3 sm:leading-6 lg:mt-2 lg:leading-5">
-          Оставьте контакты — администратор предложит свободное время и
-          подтвердит запись.
+          {isDemo
+            ? "Введите тестовые имя и номер. Не используйте настоящие контакты."
+            : "Оставьте контакты — администратор предложит свободное время и подтвердит запись."}
         </p>
         <p className="booking-form-trust mt-3 flex items-start gap-2 text-[0.7rem] leading-4 sm:mt-4 sm:items-center sm:text-xs lg:mt-3 font-bold text-[#d8c7ad]">
           <span className="h-1.5 w-1.5 bg-[#b79058]" aria-hidden="true" />
-          Ответим в течение 15 минут в рабочее время
+          {isDemo ? "Данные не отправляются" : "Ответим в течение 15 минут в рабочее время"}
         </p>
 
         <form
@@ -288,7 +292,7 @@ export default function LeadForm() {
             <label htmlFor="website">Не заполняйте это поле</label>
             <input
               id="website"
-              name="website"
+              name={isDemo ? undefined : "website"}
               type="text"
               tabIndex={-1}
               autoComplete="off"
@@ -303,9 +307,9 @@ export default function LeadForm() {
             </label>
             <input
               id="name"
-              name="name"
+              name={isDemo ? undefined : "name"}
               type="text"
-              autoComplete="name"
+              autoComplete={isDemo ? "off" : "name"}
               placeholder="Например, Алексей"
               maxLength={80}
               value={values.name}
@@ -324,10 +328,10 @@ export default function LeadForm() {
             </label>
             <input
               id="phone"
-              name="phone"
+              name={isDemo ? undefined : "phone"}
               type="tel"
               inputMode="tel"
-              autoComplete="tel"
+              autoComplete={isDemo ? "off" : "tel"}
               placeholder="+7 (999) 123-45-67"
               maxLength={30}
               value={values.phone}
@@ -346,7 +350,7 @@ export default function LeadForm() {
             </label>
             <select
               id="service"
-              name="service"
+              name={isDemo ? undefined : "service"}
               value={selectedService ?? values.service}
               onChange={handleChange}
               disabled={effectiveStatus === "loading"}
@@ -370,7 +374,7 @@ export default function LeadForm() {
             </label>
             <textarea
               id="comment"
-              name="comment"
+              name={isDemo ? undefined : "comment"}
               rows={3}
               placeholder="Например, удобно после 18:00"
               maxLength={600}
@@ -389,15 +393,15 @@ export default function LeadForm() {
             disabled={effectiveStatus === "loading"}
             className="form-submit flex h-12 w-full items-center justify-center gap-3 bg-[#c29a61] px-6 text-sm font-bold uppercase text-[#171512] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d8b579] active:translate-y-0 disabled:cursor-wait disabled:translate-y-0 disabled:bg-[#766347] disabled:text-[#2a241c] sm:h-[3.25rem] lg:h-12"
           >
-            {effectiveStatus === "loading" ? "Отправляем..." : "Оставить заявку"}
+            {isDemo ? "Проверить демоформу" : effectiveStatus === "loading" ? "Отправляем..." : "Оставить заявку"}
             <span className="form-submit-arrow" aria-hidden="true">→</span>
           </button>
 
           <div className="booking-form-status flex h-28 items-center border border-white/10 bg-[#181613] px-3 py-2 sm:h-24 sm:px-4 lg:h-[6.5rem] lg:px-3" aria-live="polite">
             {effectiveStatus === "success" && (
               <div className="animate-status-fade-in border-l-2 border-[#b79058] pl-3">
-                <p className="text-sm font-bold text-[#f1e9da]">Заявка отправлена</p>
-                <p className="mt-1 text-xs leading-5 text-[#aaa094]">Администратор получил уведомление в Telegram и скоро свяжется с вами.</p>
+                <p className="text-sm font-bold text-[#f1e9da]">{isDemo ? "Демо пройдено" : "Заявка отправлена"}</p>
+                <p className="mt-1 text-xs leading-5 text-[#aaa094]">{isDemo ? "Поля проверены. Данные не отправлены." : "Администратор получил уведомление в Telegram и скоро свяжется с вами."}</p>
               </div>
             )}
             {effectiveStatus === "error" && (
@@ -414,7 +418,7 @@ export default function LeadForm() {
             )}
             {effectiveStatus === "idle" && (
               <p className="animate-status-fade-in text-xs leading-5 text-[#928a7f]">
-                Нажимая кнопку, вы соглашаетесь на обработку данных для записи.
+                {isDemo ? "Демо проверяет поля только в вашем браузере." : "Нажимая кнопку, вы соглашаетесь на обработку данных для записи."}
               </p>
             )}
           </div>
